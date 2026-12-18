@@ -57,26 +57,15 @@
 
 ## 安装与使用
 
-### 1. 连接 Renoise MCP
+### 1. 安装并登录 LibTV CLI
 
-自动生成默认使用 **Renoise MCP**。首次使用请打开 [Renoise MCP 安装页](https://renoise.ai/mcp?utm_source=berryxia&utm_medium=skill&utm_campaign=ink-in-motion)，选择所用客户端并登录。已连接且能查询生成模型的用户可以直接安装 Skill。只想自己生成素材，可跳到 [手动模式](#manual)。
-
-**Codex** 用户在终端添加官方插件市场。
+自动生成默认使用 **LibTV CLI（`libtv`）**。按一键安装脚本安装：
 
 ```sh
-codex plugin marketplace add renoise-ai/renoise-plugins-official
+bash <(curl -fsSL https://liblibai-web-static.liblib.cloud/cli/latest/install-libtv-cli.sh)
 ```
 
-重启桌面应用，打开「插件」，在 Renoise 市场安装 `renoise`，按页面提示登录。
-
-**Claude Code** 用户运行以下两条命令。
-
-```sh
-claude plugin marketplace add renoise-ai/renoise-plugins-official
-claude plugin install renoise@renoise-plugins-official
-```
-
-在 Claude Code 中输入 `/mcp`，选择 `plugin:renoise:renoise`，在浏览器完成登录。其他客户端请参阅 [Renoise 官方安装指南](https://renoise.ai/mcp?utm_source=berryxia&utm_medium=skill&utm_campaign=ink-in-motion)。
+安装后执行 `libtv login web` 在浏览器完成登录。已登录且能查询生成模型的用户可以直接安装 Skill。只想自己生成素材，可跳到 [手动模式](#manual)。
 
 ### 2. 安装万物入画
 
@@ -141,4 +130,4 @@ cp -R ink-in-motion/skills/ink-in-motion ~/.agents/skills/
 
 ---
 
-ByBerryxia · [万物入画放映页](https://andyhuo520.github.io/ink-in-motion/)
+万物入画（LibTV 二开版） · [万物入画放映页](https://andyhuo520.github.io/ink-in-motion/)

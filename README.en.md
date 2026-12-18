@@ -57,26 +57,15 @@ Midjourney supplied the stills and HappyWan generated the video at 720p. The fir
 
 ## Get started
 
-### 1. Connect Renoise MCP
+### 1. Install & sign in to the LibTV CLI
 
-For automatic generation, open the [Renoise MCP setup guide](https://renoise.ai/mcp?utm_source=berryxia&utm_medium=skill&utm_campaign=ink-in-motion), choose your client and sign in. If you already have access to the generation models, continue to step 2. To work offline or use another service, see [Manual mode](#manual).
-
-**Codex** users can add the official marketplace in a terminal.
+For automatic generation, install the **LibTV CLI (`libtv`)** with the one-line installer:
 
 ```sh
-codex plugin marketplace add renoise-ai/renoise-plugins-official
+bash <(curl -fsSL https://liblibai-web-static.liblib.cloud/cli/latest/install-libtv-cli.sh)
 ```
 
-Restart the desktop app. Open **Plugins**, install `renoise` from the Renoise marketplace and sign in.
-
-**Claude Code** users can run both commands below.
-
-```sh
-claude plugin marketplace add renoise-ai/renoise-plugins-official
-claude plugin install renoise@renoise-plugins-official
-```
-
-Enter `/mcp` in Claude Code, select `plugin:renoise:renoise` and finish signing in through your browser. For other clients, follow the [official setup guide](https://renoise.ai/mcp?utm_source=berryxia&utm_medium=skill&utm_campaign=ink-in-motion).
+Then run `libtv login web` and finish signing in through your browser. If you already have access to the generation models, continue to step 2. To work offline or use another service, see [Manual mode](#manual).
 
 ### 2. Install Ink in Motion
 
@@ -129,7 +118,7 @@ The optional Spring Awakening style draws inspiration from [醒春](https://x.co
 
 ## Manual mode
 
-If Renoise MCP is unavailable, the skill provides a setup link and a pack of copyable prompts in the same conversation. To skip online services, ask for “a manual pack in English, offline only.”
+If the LibTV CLI is unavailable, the skill provides a pack of copyable prompts in the same conversation. To skip online services, ask for “a manual pack in English, offline only.”
 
 Try the [nine-second porcelain-to-silk transition](examples/penguin/README.en.md), the [four-shot crane sequence](examples/crane/README.en.md) or the [golden pig project](examples/pig/README.en.md).
 
@@ -141,4 +130,4 @@ Exporting a manual pack costs no generation credits. External tools may charge f
 
 ---
 
-ByBerryxia · [Ink in Motion gallery](https://andyhuo520.github.io/ink-in-motion/?lang=en)
+Ink in Motion (LibTV fork) · [Ink in Motion gallery](https://andyhuo520.github.io/ink-in-motion/?lang=en)

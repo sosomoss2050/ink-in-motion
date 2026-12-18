@@ -138,21 +138,6 @@ def ending(e,style,folder):
         both=bool(e.get('school') and e.get('school_en'))
         put(im,e.get('school'),cn,54,(cx,sy-28*both),ink,740)
         put(im,e.get('school_en'),latin,37,(cx,sy+34*both),gold,740)
-    if show_credit:
-        y=918 if school or lines else 540
-        ImageDraw.Draw(im).line((cx-25,y-36,cx-25,y+38),fill=gold,width=1)
-        for dx,zh in [(-165,'创  作'),(135,'协  作')]:
-            put(im,zh,cn,28,(cx+dx,y-30),gold,195)
-        put(im,'ByBerryxia',latin,40,(cx-165,y+24),ink,234)
-        mark=None if style.get('no_logo') else optional_image(ASSETS/'renoise.png','Renoise')
-        if mark is None:
-            put(im,'With Renoise AI',latin,36,(cx+135,y+24),ink,326)
-        else:
-            mask=mark.getchannel('A')
-            mask=mask.resize((round(mask.width*35/mask.height),35),Image.Resampling.LANCZOS)
-            put(im,'With',latin,32,(cx+24,y+24),ink,90)
-            paint(im,mask,cx+158,y+24,ink)
-            put(im,'AI',latin,32,(cx+272,y+24),ink,56)
     return im
 
 def plan(config,v):

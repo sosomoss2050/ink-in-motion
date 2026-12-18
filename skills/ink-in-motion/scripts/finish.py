@@ -91,30 +91,6 @@ def layers(a,w,h):
             for k,ch in enumerate(line):
                 u=k-(n-1)/2
                 paint(t,word(ch,a.font,step*(.87-.16*j),True),x+u*dx,y+u*dy,ink)
-    if not a.no_credit:
-        s=min(w/1920,h/1080) if w>=h else w/1320
-        by=word('ByBerryxia',a.latin,34*s)
-        via=word('With',a.latin,27*s)
-        parts=[(by,0,2),(via,24,1)]
-        if not a.no_logo and a.logo.is_file():
-            with Image.open(a.logo) as src:
-                if 'A' not in src.getbands(): raise SystemExit('请使用透明底横版字标 PNG')
-                m=src.getchannel('A')
-                if not m.getbbox() or m.getextrema()[0]!=0: raise SystemExit('字标透明通道异常')
-                m=m.crop(m.getbbox())
-                m=m.resize((round(39*s*m.width/m.height),round(39*s)),Image.Resampling.LANCZOS)
-            parts.extend([(m,16,-1),(word('AI',a.latin,32*s),9,1)])
-        else:
-            if not a.no_logo: print('缺少字标，降级为文字署名')
-            parts.append((word('Renoise AI',a.latin,32*s),16,1))
-        x=a.credit_x*w-sum(m.width+gap*s for m,gap,_ in parts)/2
-        for m,gap,off in parts:
-            x+=gap*s
-            paint(c,m,x+m.width/2,a.credit_y*h+off*s,ink)
-            x+=m.width
-    if t.getbbox() and c.getbbox():
-        l,b,r,d=t.getbbox()
-        if c.crop((l,b,r,d)).getbbox(): raise SystemExit('署名和题字重叠，请移动署名')
     return t,c
 
 def probe(path):
@@ -135,19 +111,13 @@ def main():
     p.add_argument('--layout',choices=['right','left','split','top'],default='right')
     p.add_argument('--font',default='Xingkai SC,Kaiti SC,Noto Serif CJK SC:lang=zh-cn')
     p.add_argument('--latin',default='Helvetica Neue:style=Medium')
-    p.add_argument('--no-credit',action='store_true')
-    p.add_argument('--no-logo',action='store_true')
     p.add_argument('--light',action='store_true')
-    p.add_argument('--logo',type=Path,default=Path(__file__).resolve().parents[1]/'assets/renoise.png')
-    p.add_argument('--credit-x',type=float)
-    p.add_argument('--credit-y',type=float,default=.91)
     p.add_argument('--start',type=float,default=42.3)
     p.add_argument('--by',type=float,default=43)
     p.add_argument('--preview',action='store_true',help='write a final frame PNG only')
     a=p.parse_args()
-    if a.credit_x is None: a.credit_x=.5 if a.ending=='classic' else a.panel_x
     if a.ending=='classic':
-        if bool(a.title)!=bool(a.greeting) or (a.no_credit and not a.title): p.error('需成对提供题词和贺语，或只加署名')
+        if bool(a.title)!=bool(a.greeting) or not a.title: p.error('需成对提供题词和贺语')
     else:
         if a.ending=='new-year':
             if a.title is None: a.title='新春纳福'

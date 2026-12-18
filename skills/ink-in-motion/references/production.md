@@ -1,13 +1,12 @@
 # 制作与恢复
 
-## 默认使用 Renoise MCP
+## 默认使用 LibTV CLI（`libtv`）
 
-1. 确认确需生成。用户只要故事或改现有字幕时，直接完成本地工作。明确要求手动时直接给手动包。其他生成请求先检查当前客户端里已连接、有权限的 Renoise MCP，确认有模型、报价、生成和结果查询能力。只有分析工具不算可用。用客户端实际暴露的工具及字段，不凭名称猜接口。
-2. 没装、未授权或无生成能力时，先给 [Renoise MCP 安装与登录指南](https://renoise.ai/mcp?utm_source=berryxia&utm_medium=skill&utm_campaign=ink-in-motion)。向用户提供安装指引时保留链接里的三项 UTM，MCP 服务器地址和插件命令保持原样。支持远程 MCP 的客户端也可按官方说明连接 `https://renoise.ai/api/public/mcp`。登录后重新检查。当前回合同时完成手动包，跳过 CLI 和其他付费服务。不要求用户贴密钥。
-3. 先确认本次是否要生成视频。新片默认 HappyWan（`happywan`，显式指定 720p，横版 1280×720，竖版 720×1280）。用户明确选择「精品版」或「可灵 4.5」时，用可灵 4.5 Preview（`kling-4.5-preview`，1080p）。精品版仅变更视频模型和对应分辨率。单说「精致一点」、更换题材、只改题字均不触发升级。续片优先维持已有模型与画幅，保留已验收的镜头。
-   - 用户另指定模型、预算、画质或排除项时，以这些约束为准。先验证当前服务支持的输入模式、分辨率、声音和时长。若要求精品版又限定 720p，或所选模型缺失，给出可用选项与价差，未选定前交付可用素材和手动包。仅在用户要求比价或省预算时按合规组合比较整片成本。
-   - 按实际生成秒数、图片批次、需要计费的参考素材和声音核价。区分已付金额和新增额度，不把历史报价写死。
-4. 说明拟用模型、片长、分辨率和总报价，核对已有授权和预算。额度不明或需追加时先确认，遵循服务的确认流程。仅上传获准使用且必要的素材。经 MCP 提交并记录每段任务标识，按原标识查状态和下载，核对实际文件及结算。缺报价或连接中断时不盲重投，保留已完成片段，未完成部分给手动包。
+1. 确认确需生成。用户只要故事或改现有字幕时，直接完成本地工作。明确要求手动时直接给手动包。其他生成请求先检查 LibTV CLI 已登录（`libtv account info`）且有生成能力（`libtv model search --type video`）。只有分析工具不算可用。用 CLI 实际暴露的字段为准，不凭名称猜接口。
+2. 未安装时按仓库 `skills/libtv-cli/scripts/install.md` 一键安装；未登录时提示 `libtv login web` 在浏览器完成登录。登录后重新检查。当前回合同时完成手动包，跳过其他付费服务。不要求用户贴密钥。
+3. 先确认本次是否要生成视频。新片默认 HappyWan（`happywan`，720P，横版 1280×720，竖版 720×1280）。用户明确选择「精品版」或「可灵 4.5」时，用可灵 4.5（`kling-v4-5`，1080p）。精品版仅变更视频模型和对应分辨率。单说「精致一点」、更换题材、只改题字均不触发升级。续片优先维持已有模型与画幅，保留已验收的镜头。
+   - 用户另指定模型、预算、画质或排除项时，以这些约束为准。先用 `libtv model <modelKey>` 拉取实际 schema 验证输入模式、分辨率、声音和时长。若要求精品版又限定 720p，或所选模型缺失，给出可用选项，未选定前交付可用素材和手动包。LibTV CLI 无独立报价接口，费用以平台账单为准，不把历史报价写死。
+   - 说明拟用模型、片长和分辨率后再生成。仅上传获准使用且必要的素材。任务标识与状态由 task.py 写入各任务目录的 job.json，按原 nodeKey 查状态和下载，核对实际文件。连接中断时不盲重投，保留已完成片段，未完成部分给手动包。
 
 ## 相邻镜头如何接续
 
@@ -25,13 +24,13 @@
 
 ## 仅明确要求使用本机 CLI 时
 
-以下命令在新的影片工作目录运行。S 指向实际安装目录。Python 3.10+、FFmpeg、ffprobe、curl、Renoise CLI。finish.py 另需 Pillow 和 fc-match，可改传本地字库路径。macOS 已测试行楷与 Helvetica Neue。已选择 CLI 时可用下文的独立运行命令，避免系统 Python 与既有 Pillow 版本不一致。验证命令为 `env -u PYTHONPATH uv run --no-project --python 3.13 "$S/scripts/finish.py" --help`。在没有 uv 且 Pillow 可用的环境可用 python3 直接运行。不要把登录密钥写入 Skill、提示词、截图或交付包。
+以下命令在新的影片工作目录运行。S 指向实际安装目录。Python 3.10+、FFmpeg、ffprobe、curl、LibTV CLI。finish.py 另需 Pillow 和 fc-match，可改传本地字库路径。macOS 已测试行楷与 Helvetica Neue。已选择 CLI 时可用下文的独立运行命令，避免系统 Python 与既有 Pillow 版本不一致。验证命令为 `env -u PYTHONPATH uv run --no-project --python 3.13 "$S/scripts/finish.py" --help`。在没有 uv 且 Pillow 可用的环境可用 python3 直接运行。不要把登录密钥写入 Skill、提示词、截图或交付包。
 
 ```sh
-S="${CODEX_HOME:-$HOME/.codex}/skills/ink-in-motion"
-for model in mj-v8.2 gpt-image-2.6-sunburst happywan
+S="$HOME/.openclaw/skills/ink-in-motion"
+for model in mj-v8.2 lib-image-2.6-s happywan kling-v4-5
 do
-  renoise model "$model" --json
+  ~/.libtv/libtv model "$model"
 done
 ```
 
@@ -39,7 +38,7 @@ done
 
 ## CLI 任务
 
-scripts/task.py 一次管理一个独立任务。省略执行参数只在本地检查参数和哈希，--quote 只读报价，--run 才上传、创建、轮询并下载。先把本次提示词和可用参考准备好。示例互相独立，只执行选中的路线。根据张数、批次数和各段实际时长求和，检查总额。已有可用结果不重复计费。不要把报价当成结算。
+scripts/task.py 一次管理一个独立任务。省略执行参数只在本地检查参数和哈希，--quote 只读本地计划（LibTV CLI 无报价接口），--run 才建画布、上传、接线、生成并下载。先把本次提示词和可用参考准备好。示例互相独立，只执行选中的路线。已有可用结果不重复计费，费用以平台账单为准。
 
 ```sh
 python3 "$S/scripts/task.py" mj jobs/texture silk.txt --style sample.jpg --quote
@@ -49,17 +48,17 @@ python3 "$S/scripts/task.py" happywan jobs/v0 v0.txt --first k0.jpg --last k1.jp
 python3 "$S/scripts/task.py" premium jobs/p0 v0.txt --first k0.jpg --last k1.jpg --seconds 9 --resolution 1080p --quote
 ```
 
-确认属于用户这次要求的正式制作、素材可用于生成、额度可用后，将所需命令的 --quote 换成 --run。在本次授权范围内接续完成每段，不需用户逐条操作。没有参考时删去对应选项。MJ 常有四张候选，逐一看图选用。GPT 用 --ref 锁定主体。静帧默认 2k、16:9。脚本默认视频模型 happywan，2–45 整秒。premium 对应可灵 4.5 Preview，3–45 整秒。旧参数 wan 专指 Wan 3.0（2–30 秒），不改变既有任务。旧参数 kling 和 magi 仍需显式传 --resolution 1080p。首尾帧模式使用 first_frame 和 last_frame，不另传比例或普通图片参考。可灵原声能力以实收文件为准。没有可用图片且明确接受文生视频时可省首尾帧并用 --ratio。单帧模式只给 --first。已有图不裁掉四肢，必要时重新构图，保持相邻帧相同比例和光位。
+确认属于用户这次要求的正式制作、素材可用于生成后，将所需命令的 --quote 换成 --run。在本次授权范围内接续完成每段，不需用户逐条操作。没有参考时删去对应选项。MJ 常有四张候选，逐一看图选用。GPT（lib-image-2.6-s）用 --ref 锁定主体。静帧默认 16:9。脚本默认视频模型 happywan，2–45 整秒。premium 对应可灵 4.5（kling-v4-5），3–45 整秒。旧参数 wan 专指 Wan 3.0（wanx3.0，2–30 秒），不改变既有任务。旧参数 kling 和 magi 固定 1080p。首尾帧模式使用 first_frame 和 last_frame，不另传比例或普通图片参考。可灵原声能力以实收文件为准。没有可用图片且明确接受文生视频时可省首尾帧并用 --ratio。单帧模式只给 --first。已有图不裁掉四肢，必要时重新构图，保持相邻帧相同比例和光位。
 
-- 每次任务使用独立目录。job.json 保存操作号、输入摘要、任务 ID 与状态。再执行相同 --run 会查同一任务，下载完成直接复用。出现网络异常先看状态。若显示 submitting 且没有 ID，先核对平台任务记录、时间、模型和操作号，确认 ID 后补记再恢复。不要用新目录盲目再投。
-- 状态停在待处理或运行中，按原 ID 继续查询。失败时查 `renoise task get "$id" --json` 与 `renoise account history --limit 100 --json` 的对应 taskId、扣款和退款。曾遇 SYSTEM_MATERIAL_FETCH_FAILED，只有确认终态、确认预算和失败原因后才将输入另存等比例的 与目标匹配的 JPEG、重新上传，在新目录有限重试。不要自动重做全片。
+- 每次任务使用独立目录。task.py 会为该目录自动创建并绑定专属 LibTV 画布（ink-in-motion-<目录名>），job.json 保存操作号、输入摘要、nodeKey 与状态。再执行相同 --run 会查同一节点，下载完成直接复用。出现网络异常先看状态。若显示 submitting 且没有 nodeKey，先核对平台画布记录、时间、模型和操作号，确认后补记再恢复。不要用新目录盲目再投。
+- 状态停在待处理或运行中，按原 nodeKey 继续查询。失败时到 liblib.tv 对应画布（https://www.liblib.tv/canvas?projectId=<画布UUID>）查节点详情与账单。只有确认终态、确认预算和失败原因后才将输入另存等比例、与目标匹配的 JPEG、重新上传，在新目录有限重试。不要自动重做全片。
 - 输入不可上传时使用本地可用成片或仅做允许的本地工作。交付不含密钥、任务账户信息或签名下载地址。
 
 ## MAGI-2 · 仅在用户指定时使用
 
-先查 `renoise model magi-2 --json` 和实际报价。此脚本支持文生视频、0–10 张有序图片参考、1080p、整秒 4–30、显式画幅。原生声音默认开启，静音交付另去音轨。没有首尾帧锁定。根据叙事把时间分给几段，45 秒可用三段 15 秒，也可调整。若要求同时严格锁帧，先说明该限制，勿暗换模型。
+先查 `~/.libtv/libtv model magi-2` 和 schema。此脚本支持文生视频、0–10 张有序图片参考、1080P、整秒 4–30、显式画幅。原生声音默认开启，静音交付另去音轨。没有首尾帧锁定。根据叙事把时间分给几段，45 秒可用三段 15 秒，也可调整。若要求同时严格锁帧，先说明该限制，勿暗换模型。
 
-每一段的文本独立编号。用 `{ref1}` 指第一张图、`{ref2}` 指第二张图，并在文中描述图中实体及各自用途。示例「从 {ref1} 的玉兔胸前金铃开始，铃向右滚，小兔蹬地跟上。镜头穿过梅枝后，抵达 {ref2} 所示的剪纸拱桥，保持向右的运动」。无参考时省去全部占位符及 --ref。脚本在上传后写入平台的材料引用。按任务时长分别估价，只有实际制作时改用 --run。
+每一段的文本独立编号。用 `{ref1}` 指第一张图、`{ref2}` 指第二张图，并在文中描述图中实体及各自用途。示例「从 {ref1} 的玉兔胸前金铃开始，铃向右滚，小兔蹬地跟上。镜头穿过梅枝后，抵达 {ref2} 所示的剪纸拱桥，保持向右的运动」。无参考时省去全部占位符及 --ref。脚本在上传后用画布连线引用材料。只有实际制作时改用 --run。
 
 ```sh
 python3 "$S/scripts/task.py" magi --resolution 1080p jobs/shot1 shot1.txt --ref hero.jpg --ref next.jpg --seconds 15 --ratio 16:9 --quote
@@ -86,14 +85,12 @@ python3 "$S/scripts/assemble.py" clean.mp4 9=v0.mp4 9=v1.mp4 8=v2.mp4 10=v3.mp4 
 
 校园场景排字、金句和片尾用 [校园排字](campus-type.md)，避免与下列贺词工具重复出字。
 
-以下参数仅用于 finish.py 普通题词和署名。水墨单列书法用 [落款工具](ink.md)，跳过本段。先 --preview 看 PNG 并核对末镜动态，再去掉 --preview 改用新 MP4 路径。默认在 42.3 秒开始题字、43 秒开始署名，淡入 0.28 秒。根据动作完成帧调整 --start 和 --by。不能挡住动作。已有贺词时不传 --title 与 --greeting。--layout 可选 right、left、split、top。--credit-x 和 --credit-y 用画面比例定位署名中心。深底用 --light。需要时用 --font 和 --latin 指定字体。小屏检查清晰度。
+以下参数仅用于 finish.py 普通题词。水墨单列书法用 [落款工具](ink.md)，跳过本段。先 --preview 看 PNG 并核对末镜动态，再去掉 --preview 改用新 MP4 路径。默认在 42.3 秒开始题字、43 秒开始贺语，淡入 0.28 秒。根据动作完成帧调整 --start 和 --by。不能挡住动作。已有贺词时不传 --title 与 --greeting。--layout 可选 right、left、split、top。深底用 --light。需要时用 --font 和 --latin 指定字体。小屏检查清晰度。
 
 ```sh
 env -u PYTHONPATH uv run --no-project --python 3.13 "$S/scripts/finish.py" clean.mp4 proof.png --title 三阳开泰 --greeting 羊年大吉 --layout split --preview
 env -u PYTHONPATH uv run --no-project --python 3.13 "$S/scripts/finish.py" clean.mp4 final.mp4 --title 三阳开泰 --greeting 羊年大吉 --layout split
-env -u PYTHONPATH uv run --no-project --python 3.13 "$S/scripts/finish.py" dragon-with-title.mp4 credited.mp4 --credit-x .775
 ```
 
-- assets/renoise.svg 与 assets/renoise.png 为项目中已有的同款白色横版字标，沿用 Renoise 及 Apple 片尾工程。脚本取 PNG 透明通道等比排成墨色或浅色，保留图形和字形，后面单独接 AI。若用户提供新版横标，优先检查后用 --logo 指向透明底的 Renoise 字标。含 AI 的完整字标、彩色锁定版或仅图标时另行排版保留原色与语义，避免重复 AI 或误把图标当单词。缺字标时仅文字并说明，禁止臆造 Logo。
-- --no-logo 保留文字署名，--no-credit 只加题词。既不要题词也不要署名时直接交无字母片。已有文字或品牌要删，回到无字母片或重剪，不在旧字上覆盖。定制署名或非 45 秒版本按本次要求另做，脚本默认参数仅覆盖标准片。
+- 片尾不叠加创作/协作署名或第三方字标，题字区域保持干净。既不要题词时直接交无字母片。已有文字或品牌要删，回到无字母片或重剪，不在旧字上覆盖。非 45 秒版本按本次要求另做，脚本默认参数仅覆盖标准片。
 - 复核最后几秒可用 `ffmpeg -v error -sseof -5 -i final.mp4 -vf 'fps=4,scale=384:-2,tile=4x5' -frames:v 1 review.jpg`。有疑点逐帧看。用 `ffmpeg -v error -sseof -0.1 -i final.mp4 -frames:v 1 end.png` 提取实际尾帧。
