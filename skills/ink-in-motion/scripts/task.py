@@ -3,15 +3,15 @@ import argparse, hashlib, json, os, re, shutil, subprocess as sp, time, uuid
 from pathlib import Path
 
 # LibTV modelKey mapping (verified via `libtv model` on 2026-12-19).
-# kind -> (modelKey, nodeType, allowed resolutions, duration range, prompt max)
+# kind -> (modelKey, modelName, nodeType, allowed resolutions, duration range, prompt max)
 MODELS = {
-    'happywan': ('happywan',            'video', ['720P', '1080P'], range(2, 46),  20000),
-    'premium':  ('kling-v4-5',          'video', ['480p', '1080p'],  range(3, 46),  20000),
-    'kling':    ('kling-v4-5',          'video', ['480p', '1080p'],  range(3, 46),  20000),
-    'wan':      ('wanx3.0',             'video', ['480P', '720P', '1080P'], range(2, 31), 20000),
-    'magi':     ('magi-2',              'video', ['1080P'],          range(4, 31),  15000),
-    'mj':       ('mj-v8.2',             'image', None,              None,          20000),
-    'gpt':      ('lib-image-2.6-s',     'image', None,              None,          20000),
+    'happywan': ('happywan',        'HappyWan',          'video', ['720P', '1080P'], range(2, 46),  20000),
+    'premium':  ('kling-v4-5',      'Kling 4.5 Preview', 'video', ['480p', '1080p'],  range(3, 46),  20000),
+    'kling':    ('kling-v4-5',      'Kling 4.5 Preview', 'video', ['480p', '1080p'],  range(3, 46),  20000),
+    'wan':      ('wanx3.0',         'Wan 3.0',           'video', ['480P', '720P', '1080P'], range(2, 31), 20000),
+    'magi':     ('magi-2',          'MAGI-2',            'video', ['1080P'],          range(4, 31),  15000),
+    'mj':       ('mj-v8.2',         'Style Image V8.2',  'image', None,              None,          20000),
+    'gpt':      ('lib-image-2.6-s', 'Lib Image 2.6 Pro', 'image', None,              None,          20000),
 }
 VIDEO_KINDS = ('happywan', 'premium', 'kling', 'wan', 'magi')
 
@@ -36,19 +36,20 @@ def save(file, data):
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
     tmp.replace(file)
 
-def find_urls(node):
-    """Recursively collect media URLs from a terminal-state JSON payload."""
+def find_urls(node, video=False):
+    """Collect result media URLs; for video jobs only accept mp4/mov (reference images are .png/.jpg)."""
+    pat = r'\.(mp4|mov)(\?|$)' if video else r'\.(mp4|mov|jpg|jpeg|png|webp)(\?|$)'
     found = []
     if isinstance(node, dict):
         for k, v in node.items():
-            if isinstance(v, str) and v.startswith('https://') and re.search(r'\.(mp4|mov|jpg|jpeg|png|webp)(\?|$)', v, re.I):
+            if isinstance(v, str) and v.startswith('https://') and re.search(pat, v, re.I):
                 found.append(v)
             else:
-                found.extend(find_urls(v))
+                found.extend(find_urls(v, video))
     elif isinstance(node, list):
         for item in node:
-            found.extend(find_urls(item))
-    elif isinstance(node, str) and node.startswith('https://') and re.search(r'\.(mp4|mov|jpg|jpeg|png|webp)(\?|$)', node, re.I):
+            found.extend(find_urls(item, video))
+    elif isinstance(node, str) and node.startswith('https://') and re.search(pat, node, re.I):
         found.append(node)
     return found
 
@@ -58,7 +59,9 @@ def ensure_canvas(directory):
         return
     name = 'ink-in-motion-' + directory.name
     created = lib('project', 'create', name, '-d', '万物入画任务画布')
-    uuid_ = created.get('uuid') or created.get('projectUuid') or (created.get('project') or {}).get('uuid')
+    uuid_ = (created.get('uuid') or created.get('projectUuid')
+             or (created.get('projectMeta') or {}).get('uuid')
+             or (created.get('project') or {}).get('uuid'))
     if not uuid_:
         raise SystemExit(f'画布创建成功但未返回 UUID，请到 liblib.tv 手动绑定后重跑。原始返回：{json.dumps(created, ensure_ascii=False)[:300]}')
     lib('project', 'use', uuid_, cwd=directory)
@@ -88,7 +91,7 @@ def main():
     mode.add_argument('--run', action='store_true')
     a = p.parse_args()
     video = a.kind in VIDEO_KINDS
-    model, node_type, resolutions, drange, pmax = MODELS[a.kind]
+    model, model_name, node_type, resolutions, drange, pmax = MODELS[a.kind]
     prompt_text = a.prompt.read_text()
     if not prompt_text.strip():
         p.error('空提示词')
@@ -164,20 +167,31 @@ def main():
         if prompt_path != a.prompt:
             prompt_path.write_text(prompt_final)
         # 组装生成参数
-        sets = [f'model={model}']
+        sets = [f'model={model_name}']
         if video:
             sets += [f'duration={a.seconds}', f'resolution={res_lit}', 'enableSound=on']
-            if not a.first:
+            if a.first:
+                sets += ['modeType=frames2video']  # 首尾帧模式：节点须声明图生视频，否则图片入边校验失败
+            else:
                 sets += [f'ratio={a.ratio}']
         else:
             sets += [f'ratio={a.ratio}']
+            if a.kind == 'mj':
+                sets += ['count=4']  # mj-v8.2 固定四张候选
         job['state'] = 'submitting'
         save(file, job)
-        cmd = ['node', *left_keys, 'create', f'{base}-gen', '-t', node_type, '--prompt', prompt_final]
+        cmd = ['node', 'create', f'{base}-gen', '-t', node_type]
+        for key in left_keys:
+            cmd += ['--left', key]  # 连线用 --left flag，不能作位置参数
+        cmd += ['--prompt', prompt_final]
         for s in sets:
             cmd += ['-s', s]
         node = lib(*cmd, cwd=directory, timeout=3600)  # --run 同步阻塞等待终态
-        key = node.get('nodeKey') if isinstance(node, dict) else None
+        key = None
+        if isinstance(node, dict):
+            key = node.get('nodeKey') or node.get('newNodeKey')
+            if not key and isinstance(node.get('reactFlowNode'), dict):
+                key = node['reactFlowNode'].get('id')
         if not key:
             raise SystemExit(f'生成返回缺 nodeKey：{json.dumps(node, ensure_ascii=False)[:300]}')
         job.update(nodeKey=key, state='submitted')
@@ -193,7 +207,7 @@ def main():
         job.update(state=str(node.get('status') or node.get('state') or 'running'))
         save(file, job)
         print(job['nodeKey'], job['state'], flush=True)
-        urls = find_urls(node)
+        urls = find_urls(node, video)
         if urls:
             break
         if str(node.get('status') or node.get('state') or '').lower() in ('failed', 'error', 'canceled'):

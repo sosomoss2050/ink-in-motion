@@ -6,3 +6,5 @@ __pycache__/
 .venv/
 jobs/
 *.part
+# 生产产物本地留存，不入库（体积大+含画布绑定缓存）
+production/
